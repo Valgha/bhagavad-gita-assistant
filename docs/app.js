@@ -54,6 +54,78 @@
     m.appendChild(row);
   }
 
+  /* ---------- recitation: the browser's built-in speech, best Hindi female voice ---------- */
+  var Voice = (function () {
+    var synth = window.speechSynthesis;
+    var api = { supported: !!(synth && window.SpeechSynthesisUtterance) };
+    if (!api.supported) return api;
+
+    // Preference order. Higher in the list wins.
+    var PREFER = [/swara/i, /lekha/i, /kalpana/i, /google.*(hindi|हिन्दी)/i, /heera/i, /neerja/i];
+    var MALE = /madhur|hemant|ravi|prabhat|rishi|aarav|kunal|male(?!.*female)/i;
+    var picked = null;
+
+    function pick() {
+      var all = synth.getVoices();
+      var hi = all.filter(function (x) { return /^hi([-_]|$)/i.test(x.lang) && !MALE.test(x.name); });
+      var pool = hi.length ? hi : all.filter(function (x) { return /^(mr|sa)([-_]|$)/i.test(x.lang) && !MALE.test(x.name); });
+      var best = null, bestRank = 1e9;
+      pool.forEach(function (x) {
+        var r = PREFER.findIndex(function (re) { return re.test(x.name); });
+        if (r < 0) r = PREFER.length;
+        if (/natural|online/i.test(x.name)) r -= 0.5; // neural voices sound far better
+        if (r < bestRank) { best = x; bestRank = r; }
+      });
+      picked = best;
+      return best;
+    }
+    pick();
+    if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = pick;
+
+    function speakable(v) {
+      return v.sa.join(" ").replace(/ऽ/g, "").replace(/।।|॥/g, "।");
+    }
+
+    var current = null; // {btn, reset}
+    function stop() {
+      synth.cancel();
+      if (current) { current.reset(); current = null; }
+    }
+    api.stop = stop;
+
+    api.button = function (v) {
+      var btn = el("button", "mini play", "▶ Play");
+      btn.type = "button";
+      btn.setAttribute("aria-label", "Listen to verse " + v.ref + " in Hindi");
+      function reset() { btn.textContent = "▶ Play"; btn.classList.remove("on"); }
+      btn.addEventListener("click", function () {
+        if (current && current.btn === btn) { stop(); return; }
+        stop();
+        var voice = picked || pick();
+        if (!voice) {
+          // An English voice would mangle Devanagari, so say so instead of speaking nonsense.
+          btn.textContent = "No Hindi voice on this device";
+          btn.title = "Install a Hindi (India) voice in your system's speech settings, or open this page in Microsoft Edge or Chrome.";
+          setTimeout(reset, 3500);
+          return;
+        }
+        var u = new SpeechSynthesisUtterance(speakable(v));
+        u.lang = voice.lang;
+        u.voice = voice;
+        u.rate = 0.82; // unhurried, closer to recitation
+        u.pitch = 1.05;
+        u.onend = u.onerror = function () { if (current && current.btn === btn) { current = null; reset(); } };
+        current = { btn: btn, reset: reset };
+        btn.textContent = "■ Stop";
+        btn.classList.add("on");
+        btn.title = "Voice: " + voice.name;
+        synth.speak(u);
+      });
+      return btn;
+    };
+    return api;
+  })();
+
   /* ---------- verse card ---------- */
   function verseCard(v, host) {
     var card = el("article", "verse");
@@ -77,6 +149,7 @@
     }
 
     var acts = el("div", "acts");
+    if (Voice.supported) acts.appendChild(Voice.button(v));
     var copy = el("button", "mini", "Copy");
     copy.type = "button";
     copy.addEventListener("click", function () {
@@ -262,6 +335,7 @@
     ask(v);
   });
   $("clearBtn").addEventListener("click", function () {
+    if (Voice.stop) Voice.stop();
     messages.textContent = "";
     last = null;
     welcome();

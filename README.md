@@ -1,4 +1,4 @@
-# Ghadvat Gita Assisstant
+# Bhagavad Gita Assistant
 
 A chat assistant for the Bhagavad Gita that is **not AI**. You describe what is on your mind
 ("I'm lost", "I can't focus", "I lost my father") and it replies with the actual verses
