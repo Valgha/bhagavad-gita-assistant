@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghadvat Gita Assisstant</title>
+  <meta name="description" content="Ask what is on your mind and get the actual Bhagavad Gita verses that speak to it, in Sanskrit and English. No AI: a hand-built index of all 700 verses.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <button class="menu-btn" id="menuBtn" aria-label="Open topics" aria-expanded="false" aria-controls="sidebar">&#9776;</button>
+      <div class="brand">
+        <span class="om" aria-hidden="true">&#x0950;</span>
+        <div>
+          <h1>Ghadvat Gita Assisstant</h1>
+          <p class="sub">Tell it what's on your mind. It answers with the verses themselves.</p>
+        </div>
+      </div>
+      <button class="ghost" id="clearBtn" title="Start over">New chat</button>
+    </header>
+
+    <div class="body">
+      <aside class="sidebar" id="sidebar" aria-label="Browse topics and chapters">
+        <section>
+          <h2>Situations</h2>
+          <div class="list" id="topicList"></div>
+        </section>
+        <section>
+          <h2>Chapters</h2>
+          <div class="list" id="chapterList"></div>
+        </section>
+      </aside>
+
+      <main class="chat">
+        <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+        <form class="composer" id="form" autocomplete="off">
+          <label for="input" class="sr-only">Ask about anything on your mind</label>
+          <input id="input" type="text" maxlength="300" placeholder="e.g. I'm lost, I can't focus, I lost my father, 2.47 ..." enterkeyhint="send">
+          <button type="submit" class="send">Ask</button>
+        </form>
+        <p class="foot">
+          Not AI. Every answer comes from a hand-built index of the Gita's 700 verses.
+          Translations: Swami Sivananda, with Shri Purohit Swami as the alternate.
+          This is a study aid, not a substitute for a teacher or for professional help.
+        </p>
+      </main>
+    </div>
+  </div>
+
+  <script src="verses.js"></script>
+  <script src="topics.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
